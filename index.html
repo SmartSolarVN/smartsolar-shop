@@ -561,6 +561,51 @@ src="https://www.facebook.com/tr?id=974626667447547&ev=PageView&noscript=1"
     </div>
   </sc-if>
 
+  <!-- HELP POPUP (after 10s on the shop page) -->
+  <sc-if value="{{ helpOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:450;font-family:'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div style="position:absolute;inset:0;background:rgba(13,17,23,0.5)" onClick="{{ closeHelp }}"></div>
+      <div role="dialog" aria-modal="true" aria-label="{{ c.help.title }}" style="position:relative;width:100%;max-width:440px;max-height:100%;overflow-y:auto;background:#fff;border-radius:20px;padding:28px 24px 24px;box-shadow:0 12px 48px rgba(0,0,0,0.25)">
+        <button aria-label="{{ c.help.close }}" style="position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:none;background:#f6f7f9;color:#0d1117;font-size:18px;cursor:pointer;font-family:inherit" style-hover="background:#eef0f3" onClick="{{ closeHelp }}">✕</button>
+        <sc-if value="{{ helpSent }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center;padding:16px 0 8px">
+            <div style="width:56px;height:56px;border-radius:50%;background:#eaf4ee;color:#1a6e3c;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">✓</div>
+            <div style="font-size:22px;font-weight:900;color:#0d1117;margin-bottom:8px">{{ c.help.thanksTitle }}</div>
+            <div style="font-size:15px;color:#374151;font-weight:600;line-height:1.5;margin-bottom:20px">{{ c.help.thanks }}</div>
+            <button style="background:#0d1117;color:#f7d65a;font-size:15px;font-weight:800;padding:14px 32px;border:none;border-radius:50px;cursor:pointer;font-family:inherit" style-hover="background:#1a2230" onClick="{{ closeHelp }}">{{ c.help.close }}</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ helpForm }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <div style="font-size:22px;font-weight:900;color:#0d1117;line-height:1.25;margin:0 36px 8px 0">{{ c.help.title }}</div>
+            <div style="font-size:15px;color:#374151;font-weight:600;line-height:1.5;margin-bottom:20px">{{ c.help.sub }}</div>
+            <div style="margin-bottom:14px">
+              <label style="font-size:13px;font-weight:700;color:#374151;margin-bottom:6px;display:block">{{ c.help.bill }}</label>
+              <select style="width:100%;padding:13px 16px;font-size:15px;font-family:inherit;font-weight:600;border:2px solid #eef0f3;border-radius:9px;outline:none;background:#fff;color:#0d1117" value="{{ help.bill }}" onChange="{{ updHelp.bill }}">
+                <option value="">{{ c.help.billPick }}</option>
+                <sc-for list="{{ c.help.billOpts }}" as="opt" hint-placeholder-count="5">
+                  <option value="{{ opt }}">{{ opt }}</option>
+                </sc-for>
+              </select>
+            </div>
+            <div style="margin-bottom:14px">
+              <label style="font-size:13px;font-weight:700;color:#374151;margin-bottom:6px;display:block">{{ c.help.phone }} *</label>
+              <input type="tel" inputmode="tel" autocomplete="tel" style="width:100%;padding:13px 16px;font-size:15px;font-family:inherit;font-weight:600;border:2px solid #eef0f3;border-radius:9px;outline:none;background:#fff;color:#0d1117" style-focus="border-color:#f7d65a" value="{{ help.phone }}" onChange="{{ updHelp.phone }}">
+            </div>
+            <div style="margin-bottom:18px">
+              <label style="font-size:13px;font-weight:700;color:#374151;margin-bottom:6px;display:block">{{ c.help.name }}</label>
+              <input autocomplete="name" style="width:100%;padding:13px 16px;font-size:15px;font-family:inherit;font-weight:600;border:2px solid #eef0f3;border-radius:9px;outline:none;background:#fff;color:#0d1117" style-focus="border-color:#f7d65a" value="{{ help.name }}" onChange="{{ updHelp.name }}">
+            </div>
+            <sc-if value="{{ hasHelpError }}" hint-placeholder-val="{{ false }}">
+              <div role="alert" style="background:#fef2f2;color:#b91c1c;border-radius:9px;padding:12px 16px;font-size:14px;font-weight:600;margin-bottom:14px">{{ helpError }}</div>
+            </sc-if>
+            <button style="background:#f7d65a;color:#0d1117;font-size:16px;font-weight:800;padding:16px 32px;border:none;border-radius:50px;cursor:pointer;font-family:inherit;width:100%" style-hover="background:#d4b020" disabled="{{ helpSending }}" onClick="{{ sendHelp }}">{{ helpLabel }}</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
 </div>
 
 </x-dc>
@@ -664,6 +709,17 @@ const T = {
       errPhone: "Số điện thoại không hợp lệ.", errEmail: "Email không hợp lệ.",
       errPayment: "Vui lòng chọn phương thức thanh toán.",
       errSubmit: "Không gửi được đơn hàng. Vui lòng thử lại hoặc liên hệ qua Zalo.",
+    },
+    help: {
+      title: "Bạn cần hỗ trợ để hoàn tất đơn hàng?",
+      sub: "Để lại số điện thoại, đội ngũ SmartSolar sẽ gọi lại tư vấn miễn phí.",
+      bill: "Hóa đơn tiền điện EVN mỗi tháng", billPick: "Chọn mức hóa đơn",
+      billOpts: ["Dưới 500.000₫", "500.000₫ – 1.000.000₫", "1.000.000₫ – 2.000.000₫", "2.000.000₫ – 4.000.000₫", "Trên 4.000.000₫"],
+      phone: "Số điện thoại", name: "Họ và tên",
+      send: "Gọi lại cho tôi", sending: "Đang gửi…", close: "Đóng",
+      errPhone: "Vui lòng nhập số điện thoại hợp lệ.",
+      errSubmit: "Không gửi được. Vui lòng thử lại hoặc liên hệ qua Zalo.",
+      thanksTitle: "Cảm ơn bạn!", thanks: "Đội ngũ SmartSolar sẽ gọi lại cho bạn sớm.",
     },
     confirm: {
       title: "Cảm ơn bạn đã đặt hàng!",
@@ -807,6 +863,17 @@ const T = {
       errPhone: "Please enter a valid phone number.", errEmail: "Please enter a valid email address.",
       errPayment: "Please choose a payment method.",
       errSubmit: "We couldn't send your order. Please try again or contact us on Zalo.",
+    },
+    help: {
+      title: "Still need help to finalise your purchase?",
+      sub: "Leave us your phone number and the SmartSolar team will call you back.",
+      bill: "Monthly EVN electricity bill", billPick: "Choose your bill",
+      billOpts: ["Under 500,000₫", "500,000₫ – 1,000,000₫", "1,000,000₫ – 2,000,000₫", "2,000,000₫ – 4,000,000₫", "Over 4,000,000₫"],
+      phone: "Phone number", name: "Full name",
+      send: "Call me back", sending: "Sending…", close: "Close",
+      errPhone: "Please enter a valid phone number.",
+      errSubmit: "We couldn't send this. Please try again or contact us on Zalo.",
+      thanksTitle: "Thank you!", thanks: "The SmartSolar team will call you back soon.",
     },
     confirm: {
       title: "Thank you for your order!",
@@ -968,7 +1035,7 @@ const orderNote = (order) => {
 
 // POSTs through a hidden <form> into a hidden iframe, like the live site. Google Forms sends no
 // CORS headers, so this is fire-and-forget: the page can't tell whether Google accepted the response.
-const submitOrder = async (order) => {
+const submitToGoogleForm = async (fields) => {
   let frame = document.querySelector('iframe[name="gform-target"]');
   if (!frame) {
     frame = document.createElement("iframe");
@@ -976,14 +1043,7 @@ const submitOrder = async (order) => {
     frame.style.display = "none";
     document.body.appendChild(frame);
   }
-  const values = {
-    [GOOGLE_FORM_ENTRIES.name]: order.customer.name,
-    [GOOGLE_FORM_ENTRIES.phone]: order.customer.phone,
-    [GOOGLE_FORM_ENTRIES.email]: order.customer.email,
-    [GOOGLE_FORM_ENTRIES.address]: order.customer.address,
-    [GOOGLE_FORM_ENTRIES.loc]: order.customer.loc,
-    [GOOGLE_FORM_ENTRIES.note]: orderNote(order),
-  };
+  const values = Object.fromEntries(Object.entries(GOOGLE_FORM_ENTRIES).map(([key, entry]) => [entry, fields[key]]));
   const el = document.createElement("form");
   el.action = GOOGLE_FORM_ACTION;
   el.method = "POST";
@@ -1000,6 +1060,27 @@ const submitOrder = async (order) => {
   el.remove();
 };
 
+const submitOrder = (order) => submitToGoogleForm({ ...order.customer, note: orderNote(order) });
+
+// --- Help popup -------------------------------------------------------------
+// Shown once per visitor after 10 seconds on the shop page. Answers go into the same Google Form
+// as orders, with "YÊU CẦU GỌI LẠI" at the start of the Note so the team can tell them apart.
+const HELP_POPUP_KEY = "smartsolar-help-popup";
+const HELP_POPUP_DELAY = 10000;
+const helpPopupSeen = () => { try { return !!localStorage.getItem(HELP_POPUP_KEY); } catch { return false; } };
+const markHelpPopupSeen = () => { try { localStorage.setItem(HELP_POPUP_KEY, String(Date.now())); } catch {} };
+
+const helpNote = (lead) => {
+  const items = Object.entries(lead.cart).map(([id, qty]) => `${qty} × ${T.vi.products[id]}`).join("; ");
+  return [
+    "YÊU CẦU GỌI LẠI (popup hỗ trợ)",
+    `Hóa đơn EVN: ${lead.bill || "—"}`,
+    `Giỏ hàng: ${items || "trống"}`,
+    `Ngôn ngữ: ${lead.lang.toUpperCase()}`,
+  ].join("\n");
+};
+const submitHelpRequest = (lead) => submitToGoogleForm({ name: lead.name, phone: lead.phone, note: helpNote(lead) });
+
 class Component extends DCLogic {
   state = {
     lang: "vi", openFaq: null, scrolled: false,
@@ -1010,6 +1091,8 @@ class Component extends DCLogic {
     checkout: { name: "", phone: "", email: "", address: "", loc: "", note: "" },
     payMethod: null, checkoutError: null, placing: false,
     orderRef: null, placedOrder: null,
+    helpOpen: false, helpSent: false, helpSending: false, helpError: null,
+    help: { bill: "", phone: "", name: "" },
   };
 
   componentDidMount() {
@@ -1026,7 +1109,11 @@ class Component extends DCLogic {
     // Browser back button leaves the checkout / confirmation page
     this._onPop = () => { if (location.hash !== "#checkout" && this.state.view !== "shop") this.setState({ view: "shop" }); };
     window.addEventListener("popstate", this._onPop);
-    this._onKey = (e) => { if (e.key === "Escape" && this.state.cartOpen) this.closeCart(); };
+    this._onKey = (e) => {
+      if (e.key !== "Escape") return;
+      if (this.state.helpOpen) this.closeHelp();
+      else if (this.state.cartOpen) this.closeCart();
+    };
     window.addEventListener("keydown", this._onKey);
     if (location.hash === "#checkout" || location.hash === "#order-placed") history.replaceState(null, "", location.pathname + location.search);
     // Meta Pixel: factsheet downloads
@@ -1036,8 +1123,10 @@ class Component extends DCLogic {
     };
     document.addEventListener("click", this._onDocClick);
     this.startCarousel();
+    if (!helpPopupSeen()) this._helpTimer = setTimeout(() => this.maybeShowHelp(), HELP_POPUP_DELAY);
   }
   componentWillUnmount() {
+    clearTimeout(this._helpTimer);
     window.removeEventListener("resize", this._onResize);
     window.removeEventListener("scroll", this._onScroll);
     window.removeEventListener("popstate", this._onPop);
@@ -1134,6 +1223,33 @@ class Component extends DCLogic {
     window.scrollTo(0, 0);
   }
 
+  // Waits until the visitor is on the shop page with the basket closed, so it never interrupts checkout
+  maybeShowHelp() {
+    if (helpPopupSeen()) return;
+    const { view, cartOpen } = this.state;
+    if (view !== "shop" || cartOpen) { this._helpTimer = setTimeout(() => this.maybeShowHelp(), 3000); return; }
+    markHelpPopupSeen();
+    document.body.style.overflow = "hidden";
+    this.setState({ helpOpen: true });
+    trackPixelCustom("HelpPopupShown");
+  }
+  closeHelp() { document.body.style.overflow = ""; this.setState({ helpOpen: false }); }
+  async sendHelp() {
+    const { help: f, lang, cart, helpSending } = this.state;
+    if (helpSending) return;
+    const t = T[lang].help;
+    const phone = f.phone.replace(/[\s.()-]/g, "");
+    if (!/^(\+?84|0)\d{9,10}$/.test(phone)) { this.setState({ helpError: t.errPhone }); return; }
+    // The bill options are sent in Vietnamese for EN visitors too, like the checkout location
+    const billIndex = t.billOpts.indexOf(f.bill);
+    const bill = billIndex >= 0 ? T.vi.help.billOpts[billIndex] : f.bill;
+    this.setState({ helpSending: true, helpError: null });
+    try { await submitHelpRequest({ name: f.name.trim(), phone, bill, lang, cart }); }
+    catch { this.setState({ helpSending: false, helpError: t.errSubmit }); return; }
+    trackPixel("Lead", { content_name: "Help popup callback request", currency: "VND" });
+    this.setState({ helpSending: false, helpSent: true });
+  }
+
   startCarousel() {
     this.stopCarousel();
     this._carouselTimer = setInterval(() => this.goToSlide(this.state.slide + 1, false), CAROUSEL_INTERVAL);
@@ -1146,7 +1262,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const { lang, openFaq, windowWidth, scrolled, buyBoxOnScreen, slide, zaloHover, view, cart, cartOpen, kitQty, checkout, payMethod, checkoutError, placing, orderRef, placedOrder } = this.state;
+    const { lang, openFaq, windowWidth, scrolled, buyBoxOnScreen, slide, zaloHover, view, cart, cartOpen, kitQty, checkout, payMethod, checkoutError, placing, orderRef, placedOrder, helpOpen, helpSent, helpSending, helpError, help } = this.state;
     const c = T[lang];
     const isMobile = windowWidth < 768;
     const isShopView = view === "shop";
@@ -1276,6 +1392,14 @@ class Component extends DCLogic {
       qrCols: isMobile ? "1fr" : "220px 1fr",
       confirmPad: isMobile ? "28px 20px" : "40px",
       summaryStyle: { background: "#fff", border: "1.5px solid #eef0f3", borderRadius: 16, padding: 28, position: isMobile ? "static" : "sticky", top: 88 },
+
+      // Help popup
+      helpOpen, helpSent, helpForm: !helpSent, help,
+      updHelp: Object.fromEntries(["bill", "phone", "name"].map((key) => [key, (e) => this.setState({ help: { ...this.state.help, [key]: e.target.value }, helpError: null })])),
+      hasHelpError: !!helpError, helpError, helpSending,
+      helpLabel: helpSending ? c.help.sending : c.help.send,
+      closeHelp: () => this.closeHelp(),
+      sendHelp: () => this.sendHelp(),
 
       trackZalo: () => trackPixel("Contact", { content_name: "Zalo floating button" }),
       qrSrc: vietQrSrc(payTotal, payRef),
